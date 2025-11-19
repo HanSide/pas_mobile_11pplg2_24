@@ -20,16 +20,32 @@ class FavoriteDB {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE favorites(
             id INTEGER PRIMARY KEY,
             name TEXT,
-            genre TEXT,
+            language TEXT,
+            genres TEXT,
             image TEXT
           )
         ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE favorites ADD COLUMN language TEXT');
+          await db.execute('DROP TABLE IF EXISTS favorites');
+          await db.execute('''
+            CREATE TABLE favorites(
+              id INTEGER PRIMARY KEY,
+              name TEXT,
+              language TEXT,
+              genres TEXT,
+              image TEXT
+            )
+          ''');
+        }
       },
     );
   }
@@ -39,9 +55,10 @@ class FavoriteDB {
     return client.insert('favorites', {
       "id": item["id"],
       "name": item["name"],
-      "genre": item["genre"],
+      "language": item["language"],
+      "genres": item["genres"],
       "image": item["image"],
-    });
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<List<Map<String, dynamic>>> getFavorites() async {

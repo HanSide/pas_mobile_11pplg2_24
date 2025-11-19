@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
-import 'package:get/instance_manager.dart';
+import 'package:get/get.dart';
+import 'package:pas_mobile_11pplg2_24/color/appcolors.dart';
 import 'package:pas_mobile_11pplg2_24/controller/favorite_controller.dart';
 import 'package:pas_mobile_11pplg2_24/controller/list_controller.dart';
 import 'package:pas_mobile_11pplg2_24/reuseablewidgets/customcard.dart';
@@ -12,57 +12,86 @@ class ListPage extends StatelessWidget {
 
   final controller = Get.find<ListController>();
   final favController = Get.find<FavoriteController>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: CustomText(
-          text: "Movie Show List",
-          size: 20,
-          weight: FontWeight.bold,
-          color: Colors.white,
-        ),
-        centerTitle: true,
-        backgroundColor: const Color.fromARGB(255, 76, 0, 255),
-      ),
-      backgroundColor: const Color.fromARGB(255, 76, 0, 255),
-      body: Obx(() {
-        if (controller.isLoading.value) return const CustomLoading();
-
-        if (controller.movieList.isEmpty) {
-          return const Center(
-            child: CustomText(
-              text: "Tidak ada data ditemukan.",
-              size: 16,
-              color: Colors.black54,
+      backgroundColor: AppColors.background,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 120,
+            floating: false,
+            pinned: true,
+            flexibleSpace: FlexibleSpaceBar(
+              title: const CustomText(
+                text: "Movie Shows",
+                size: 20,
+                weight: FontWeight.bold,
+                color: AppColors.textWhite,
+              ),
+              centerTitle: true,
+              background: Container(
+                decoration: const BoxDecoration(
+                  gradient: AppColors.primaryGradient,
+                ),
+              ),
             ),
-          );
-        }
-
-        return RefreshIndicator(
-          color: const Color.fromARGB(255, 76, 0, 255),
-          onRefresh: () async => controller.fetchMovieList(),
-          child: ListView.builder(
-            itemCount: controller.movieList.length,
-            padding: const EdgeInsets.all(10),
-            itemBuilder: (context, index) {
-              final movie = controller.movieList[index];
-
-              return Obx(() {
-                return CustomCard(
-                  title: movie["name"] ?? "No Title",
-                  subtitle:
-                      "Language: ${movie["language"] ?? '-'} | Genres: ${movie["genres"] ?? ''}",
-                  isFavorite: favController.isFavorite(movie),
-                  onFavorite: () {
-                    favController.toggleFavorite(movie);
-                  },
-                );
-              });
-            },
           ),
-        );
-      }),
+
+          Obx(() {
+            if (controller.isLoading.value) {
+              return const SliverFillRemaining(child: CustomLoading());
+            }
+
+            if (controller.movieList.isEmpty) {
+              return SliverFillRemaining(
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.movie_outlined,
+                        size: 80,
+                        color: AppColors.textLight,
+                      ),
+                      const SizedBox(height: 16),
+                      const CustomText(
+                        text: "No movies found",
+                        size: 18,
+                        weight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return SliverPadding(
+              padding: const EdgeInsets.all(16),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final movie = controller.movieList[index];
+
+                  return Obx(() {
+                    return CustomCard(
+                      imageUrl: movie["image"]?["medium"] ?? "",
+                      title: movie["name"] ?? "No Title",
+                      subtitle:
+                          "Language: ${movie["language"] ?? '-'} | Genres: ${movie["genres"] ?? ''}",
+                      isFavorite: favController.isFavorite(movie),
+                      onFavorite: () {
+                        favController.toggleFavorite(movie);
+                      },
+                    );
+                  });
+                }, childCount: controller.movieList.length),
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 }

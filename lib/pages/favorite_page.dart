@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/get_core.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:pas_mobile_11pplg2_24/color/appcolors.dart';
 import 'package:pas_mobile_11pplg2_24/controller/favorite_controller.dart';
 import 'package:pas_mobile_11pplg2_24/reuseablewidgets/customcard.dart';
 import 'package:pas_mobile_11pplg2_24/reuseablewidgets/customtext.dart';
@@ -14,45 +13,88 @@ class FavoritePage extends StatelessWidget {
     final favController = Get.find<FavoriteController>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const CustomText(
-          text: "Favorite List",
-          size: 20,
-          weight: FontWeight.bold,
-          color: Colors.white,
-        ),
-        centerTitle: true,
-        backgroundColor: const Color.fromARGB(255, 76, 0, 255),
-      ),
-      backgroundColor: const Color.fromARGB(255, 240, 240, 240),
-      body: Obx(() {
-        if (favController.favorites.isEmpty) {
-          return const Center(
-            child: CustomText(
-              text: "Tidak ada Favorite",
-              size: 18,
-              color: Color.fromARGB(221, 255, 255, 255),
-              weight: FontWeight.bold,
+      backgroundColor: AppColors.background,
+      body: CustomScrollView(
+        slivers: [
+
+          SliverAppBar(
+            expandedHeight: 120,
+            floating: false,
+            pinned: true,
+            flexibleSpace: FlexibleSpaceBar(
+              title: const CustomText(
+                text: "My Favorites",
+                size: 20,
+                weight: FontWeight.bold,
+                color: AppColors.textWhite,
+              ),
+              centerTitle: true,
+              background: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.secondary, AppColors.secondaryDark],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+              ),
             ),
-          );
-        }
+          ),
 
-        return ListView.builder(
-          padding: const EdgeInsets.all(10),
-          itemCount: favController.favorites.length,
-          itemBuilder: (context, index) {
-            final movie = favController.favorites[index];
+          Obx(() {
+            if (favController.favorites.isEmpty) {
+              return SliverFillRemaining(
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.favorite_border_rounded,
+                        size: 100,
+                        color: AppColors.textLight,
+                      ),
+                      const SizedBox(height: 20),
+                      const CustomText(
+                        text: "No favorites yet",
+                        size: 20,
+                        weight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                      const SizedBox(height: 8),
+                      const CustomText(
+                        text: "Start adding movies to your favorites!",
+                        size: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
 
-            return CustomCard(
-              title: movie["name"],
-              subtitle:
-                  "Language: ${movie["language"] ?? '-'} | Genres: ${movie["genres"] ?? ''}",
-              isFavorite: true,
-              onFavorite: () => favController.toggleFavorite(movie),
+            return SliverPadding(
+              padding: const EdgeInsets.all(16),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final movie = favController.favorites[index];
+
+                    return CustomCard(
+                      imageUrl: movie["image"] ?? "",
+                      title: movie["name"] ?? "No Title",
+                      subtitle:
+                          "Language: ${movie["language"] ?? '-'} | Genres: ${movie["genres"] ?? '-'}",
+                      isFavorite: true,
+                      onFavorite: () => favController.toggleFavorite(movie),
+                    );
+                  },
+                  childCount: favController.favorites.length,
+                ),
+              ),
             );
-          },
-        );
-      }),
+          }),
+        ],
+      ),
     );
   }
 }

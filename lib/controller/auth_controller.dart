@@ -1,42 +1,54 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:pas_mobile_11pplg2_24/api/clientnetwork.dart';
 import 'package:pas_mobile_11pplg2_24/model/loginapi_model.dart';
 import 'package:pas_mobile_11pplg2_24/model/registerapi_model.dart';
+import 'package:pas_mobile_11pplg2_24/reuseablewidgets/customdialog.dart';
 import 'package:pas_mobile_11pplg2_24/routes/routes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthController extends GetxController {
-  TextEditingController usernametxtController = TextEditingController();
-  TextEditingController passwordtxController = TextEditingController();
-  TextEditingController usernametxtregis = TextEditingController();
-  TextEditingController passwordtxtregis = TextEditingController();
-  TextEditingController emailtxtregis = TextEditingController();
-  TextEditingController fullnametxtregis = TextEditingController();
+  final usernametxtController = TextEditingController();
+  final passwordtxController = TextEditingController();
+  final usernametxtregis = TextEditingController();
+  final passwordtxtregis = TextEditingController();
+  final fullnametxtregis = TextEditingController();
+  final emailtxtregis = TextEditingController();
 
   var isLoading = false.obs;
-  var name = 'guest'.obs;
-  var email = 'guest@gmail.com'.obs;
+
+  var name = "User Default".obs;
+  var email = "user@example.com".obs;
+  var localImage = "assets/image/profile.png".obs;
 
   @override
   void onInit() {
-    // TODO: implement onInit
     super.onInit();
     loadProfile();
   }
 
   void register() async {
+    if (usernametxtregis.text.isEmpty ||
+        passwordtxtregis.text.isEmpty ||
+        fullnametxtregis.text.isEmpty ||
+        emailtxtregis.text.isEmpty) {
+      CustomDialogs.showError(
+        title: "Registration Failed",
+        message: "Please fill all fields",
+      );
+      return;
+    }
+
     isLoading.value = true;
+
     try {
       final response =
           await ClientNetwork.postRequest('latihan/register-user', {
-            'username': usernametxtregis.text.trim(),
-            'password': passwordtxtregis.text.trim(),
-            'email': emailtxtregis.text.trim(),
-            'full_name': fullnametxtregis.text.trim(),
+            "username": usernametxtregis.text.trim(),
+            "password": passwordtxtregis.text.trim(),
+            "full_name": fullnametxtregis.text.trim(),
+            "email": emailtxtregis.text.trim(),
           });
 
       final data = jsonDecode(response.body);
@@ -50,30 +62,44 @@ class AuthController extends GetxController {
           await prefs.setString("full_name", fullnametxtregis.text.trim());
           await prefs.setString("email", emailtxtregis.text.trim());
 
-          Get.offAllNamed(AppRoutes.loginPage);
-
-          Get.snackbar(
-            "Register Berhasil!",
-            registerData.message,
-            backgroundColor: Colors.green,
-            colorText: Colors.white,
+          CustomDialogs.showSuccess(
+            title: "Success!",
+            message: registerData.message,
+            onConfirm: () {
+              Get.offAllNamed(AppRoutes.loginPage);
+            },
           );
         } else {
-          Get.snackbar(
-            "Register Gagal",
-            data["message"],
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
+          CustomDialogs.showError(
+            title: "Registration Failed",
+            message: data["message"] ?? "Something went wrong",
           );
         }
+      } else {
+        CustomDialogs.showError(
+          title: "Registration Failed",
+          message: "Server error. Please try again later.",
+        );
       }
-    } finally {
-      isLoading.value = false;
+    } catch (e) {
+      CustomDialogs.showError(title: "Error", message: e.toString());
     }
+
+    isLoading.value = false;
   }
 
   void login() async {
+    if (usernametxtController.text.isEmpty ||
+        passwordtxController.text.isEmpty) {
+      CustomDialogs.showError(
+        title: "Login Failed",
+        message: "Please enter username and password",
+      );
+      return;
+    }
+
     isLoading.value = true;
+
     try {
       final response = await ClientNetwork.postRequest('latihan/login', {
         'username': usernametxtController.text.trim(),
@@ -93,36 +119,54 @@ class AuthController extends GetxController {
           name.value = usernametxtController.text.trim();
           email.value = "${usernametxtController.text.trim()}@gmail.com";
 
-          Get.offAllNamed(AppRoutes.mainPage);
+          CustomDialogs.showSuccess(
+            title: "Welcome Back!",
+            message: "Login successful",
+            onConfirm: () {
+              Get.offAllNamed(AppRoutes.mainPage);
+            },
+          );
         } else {
-          Get.snackbar(
-            "Login Gagal",
-            data["message"],
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
+          CustomDialogs.showError(
+            title: "Login Failed",
+            message: data["message"] ?? "Invalid credentials",
           );
         }
+      } else {
+        CustomDialogs.showError(
+          title: "Login Failed",
+          message: "Server error. Please try again later.",
+        );
       }
     } catch (e) {
-      Get.snackbar("Error", e.toString());
-    } finally {
-      isLoading.value = false;
+      CustomDialogs.showError(title: "Error", message: e.toString());
     }
+
+    isLoading.value = false;
   }
 
   void loadProfile() async {
     final prefs = await SharedPreferences.getInstance();
     final savedUsername = prefs.getString("username");
+    final savedEmail = prefs.getString("email");
 
     if (savedUsername != null) {
       name.value = savedUsername;
-      email.value = "$savedUsername@gmail.com";
+      email.value = savedEmail ?? "$savedUsername@gmail.com";
     }
   }
-  
+
   void logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     Get.offAllNamed(AppRoutes.loginPage);
+  }
+
+  void showLogoutDialog() {
+    CustomDialogs.showWarning(
+      title: "Logout",
+      message: "Are you sure you want to logout?",
+      onConfirm: logout,
+    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:pas_mobile_11pplg2_24/color/appcolors.dart';
 import 'package:pas_mobile_11pplg2_24/controller/auth_controller.dart';
 import 'package:pas_mobile_11pplg2_24/reuseablewidgets/customInput.dart';
 import 'package:pas_mobile_11pplg2_24/reuseablewidgets/custombutton.dart';
@@ -8,80 +9,136 @@ import 'package:pas_mobile_11pplg2_24/reuseablewidgets/customtext.dart';
 class RegisterPage extends StatelessWidget {
   RegisterPage({super.key});
 
-final loginController = Get.find<AuthController>();
+  final loginController = Get.find<AuthController>();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-body: Container(
-        color: const Color.fromARGB(255, 0, 132, 255),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              width: 380,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color.fromARGB(255, 75, 75, 75),
-                    blurRadius: 10,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [AppColors.secondary, AppColors.secondaryDark],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  const SizedBox(height: 10),
-                  const CircleAvatar(
-                    radius: 45,
-                    backgroundColor: Color.fromARGB(255, 0, 132, 255),
-                    child: Icon(Icons.person, size: 60, color: Colors.white),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      onPressed: () => Get.back(),
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: AppColors.textWhite,
+                        size: 28,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 18),
+                  
+                  const SizedBox(height: 20),
+                  
+
+                  Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.surface,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 30,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.person_add_rounded,
+                      size: 50,
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
                   const CustomText(
-                    text: "Register",
-                    size: 22,
+                    text: "Create Account",
+                    size: 32,
                     weight: FontWeight.bold,
-                    color: Color.fromARGB(255, 0, 132, 255),
+                    color: AppColors.textWhite,
                   ),
-                  const SizedBox(height: 25),
-                  CustomTxtField(
-                    label: "Username",
-                    controller: loginController.usernametxtregis,
-                    icon: Icons.person,
+                  
+                  const SizedBox(height: 8),
+                  
+                  const CustomText(
+                    text: "Sign up to get started",
+                    size: 16,
+                    color: AppColors.textWhite,
                   ),
-                  CustomTxtField(
-                    label: "Password",
-                    controller: loginController.passwordtxtregis,
-                    isPassword: true,
-                    icon: Icons.lock,
+                  
+                  const SizedBox(height: 32),
+                  
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 30,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        CustomTxtField(
+                          label: "Username",
+                          controller: loginController.usernametxtregis,
+                          icon: Icons.person_rounded,
+                        ),
+                        
+                        CustomTxtField(
+                          label: "Full Name",
+                          controller: loginController.fullnametxtregis,
+                          icon: Icons.badge_rounded,
+                        ),
+                        
+                        CustomTxtField(
+                          label: "Email",
+                          controller: loginController.emailtxtregis,
+                          icon: Icons.email_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        
+                        CustomTxtField(
+                          label: "Password",
+                          controller: loginController.passwordtxtregis,
+                          isPassword: true,
+                          icon: Icons.lock_rounded,
+                        ),
+                        
+                        const SizedBox(height: 24),
+                        
+                        Obx(() {
+                          return CustomButton(
+                            text: "Register",
+                            icon: Icons.how_to_reg_rounded,
+                            onPressed: loginController.register,
+                            isLoading: loginController.isLoading.value,
+                            hasGradient: true,
+                            widthFactor: 1,
+                          );
+                        }),
+                      ],
+                    ),
                   ),
-                  CustomTxtField(
-                    label: "Full Name",
-                    controller: loginController.fullnametxtregis,
-                    icon: Icons.person,
-                  ),
-                  CustomTxtField(
-                    label: "Email",
-                    controller: loginController.emailtxtregis,
-                    icon: Icons.email,
-                  ),
-                  const SizedBox(height: 25),
-                  Obx(() {
-                    if (loginController.isLoading.value) {
-                      return const CircularProgressIndicator(
-                        color: Color.fromARGB(255, 0, 132, 255),
-                      );
-                    }
-                    return CustomButton(
-                      text: "Register",
-                      color: const Color.fromARGB(255, 0, 132, 255),
-                      icon: Icons.login,
-                      onPressed: loginController.register,
-                    );
-                  }),
                 ],
               ),
             ),

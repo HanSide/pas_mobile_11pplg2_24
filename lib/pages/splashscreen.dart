@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:pas_mobile_11pplg2_24/controller/splashscreen_controller.dart';
 import 'package:pas_mobile_11pplg2_24/reuseablewidgets/customtext.dart';
 
 class SplashscreenPage extends StatelessWidget {
-  const SplashscreenPage({super.key});
+  SplashscreenPage({super.key});
 
+  final SplashscreenController splashcontroller =
+      Get.find<SplashscreenController>();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
